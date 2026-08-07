@@ -66,6 +66,18 @@ const challenge = digestAuth({
   }
 }) ;
 ```
+### onLookupError
+If the password lookup throws an error for whatever reason, it may be preferable to send a `5XX` response to the client with a `Retry-After` header rather than another challenge.
+
+Without it, the default behaviour is to re-send a `401 Unauthorized` to requests that already carry auth credentials. This appears to cause some clients to give up registering after a couple of such responses — so your service may have no clients left by the time the back-end lookup recovers.
+
+Pass an object with a `status` and an optional `retryAfter` (seconds):
+```js
+const challenge = digestAuth({
+  onLookupError: { status: 503, retryAfter: 30 },
+  ...
+});
+```
 ### Dynamically determining realm based on the request
 Realm can be provided as a static value in the middleware configuration, but if it is necessary to dynamically determine the realm based on the specific SIP request method you can provide a function rather than a static string for the realm property.  The function takes one parameter, the sip request, and must return either a string or a Promise that resolves to a string, e.g.
 ```js
